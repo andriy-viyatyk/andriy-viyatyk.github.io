@@ -142,7 +142,7 @@ function buildModel(index: SiteIndex) {
 		get count() { return index.pages.length; },
 	};
 
-	const boardSummary = (b: BoardEntry) => ({ kind: 'CatalogBoard', id: b.id, name: b.name, description: b.description, fileMasks: b.fileMasks });
+	const boardSummary = (b: BoardEntry) => ({ kind: 'CatalogBoard', id: b.id, name: b.name, description: b.description, fileMasks: b.fileMasks, vscode: b.vscode });
 	const makeBoard = (b: BoardEntry) => ({
 		aiVision: {
 			kind: 'CatalogBoard',
@@ -152,6 +152,7 @@ function buildModel(index: SiteIndex) {
 				{ name: 'name', kind: 'property', summary: 'Display name.' },
 				{ name: 'description', kind: 'property', summary: 'One-line description.' },
 				{ name: 'fileMasks', kind: 'property', summary: 'File patterns the board opens, such as "*.torrent"; empty for a standalone board.' },
+				{ name: 'vscode', kind: 'property', summary: 'True when the board was checked in VS Code with the Persephone Boards extension.' },
 				{ name: 'path', kind: 'property', summary: 'The board’s page on this site.' },
 				{ name: 'source', kind: 'property', summary: 'The board’s source folder on GitHub.' },
 				{ name: 'open', kind: 'method', signature: 'open()', summary: 'Navigate to the board’s page on this site.' },

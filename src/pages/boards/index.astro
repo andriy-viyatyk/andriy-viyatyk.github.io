@@ -1,6 +1,6 @@
 ---
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
-import { loadBoards, screenshotUrl } from '../../lib/boards';
+import { loadBoards, screenshotUrl, worksInVsCode, VSCODE_PAGE } from '../../lib/boards';
 
 const boards = await loadBoards();
 ---
@@ -17,6 +17,10 @@ const boards = await loadBoards();
 		in the catalog: open a matching file in Persephone and it offers to install the board, or browse
 		the catalog in the app.
 	</p>
+	<p>
+		Boards marked <span class="vscode-badge">Works in VS Code</span> also run in VS Code with the{' '}
+		<a href={VSCODE_PAGE}>Persephone Boards extension</a>.
+	</p>
 
 	<div class="board-grid not-content">
 		{
@@ -26,6 +30,7 @@ const boards = await loadBoards();
 					<span class="board-name">{board.name}</span>
 					<span class="board-description">{board.description}</span>
 					{board.fileMasks && <span class="board-masks">{board.fileMasks.join('  ')}</span>}
+					{worksInVsCode(board) && <span class="vscode-badge">Works in VS Code</span>}
 				</a>
 			))
 		}
@@ -67,6 +72,21 @@ const boards = await loadBoards();
 	.board-description {
 		font-size: var(--sl-text-sm);
 		color: var(--sl-color-gray-2);
+	}
+	.vscode-badge {
+		align-self: flex-start;
+		margin-top: 0.25rem;
+		padding: 0.05rem 0.5rem;
+		border: 1px solid var(--sl-color-accent);
+		border-radius: 999px;
+		font-size: var(--sl-text-xs);
+		color: var(--sl-color-accent-high);
+		background: var(--sl-color-accent-low);
+		white-space: nowrap;
+	}
+	p .vscode-badge {
+		display: inline-block;
+		margin-top: 0;
 	}
 	.board-masks {
 		font-family: var(--sl-font-mono);

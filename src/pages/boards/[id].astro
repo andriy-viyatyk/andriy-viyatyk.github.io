@@ -1,7 +1,7 @@
 ---
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import DemoClip from '../../components/DemoClip.astro';
-import { type Board, loadBoards, screenshotUrl, sourceUrl } from '../../lib/boards';
+import { type Board, loadBoards, screenshotUrl, sourceUrl, worksInVsCode, VSCODE_PAGE } from '../../lib/boards';
 
 // A board listed here shows a demo clip (from the `media` release) instead of the
 // screenshot its manifest names. The catalog data comes from persephone-boards; the clips are ours.
@@ -122,10 +122,12 @@ const head = [
 	...(demo ? [{ tag: 'meta' as const, attrs: { property: 'og:image', content: `https://andriy-viyatyk.github.io/media/${demo.src.replace(/\.[^.]+$/, '.jpg')}` } }] : []),
 ];
 const sizeKb = Math.round(board.archive.size / 1024);
+const vscode = worksInVsCode(board);
 ---
 
 <StarlightPage frontmatter={{ title: board.name, description: board.description, head }}>
 	<p>{board.description}</p>
+	{vscode && <p><a class="vscode-badge" href={VSCODE_PAGE}>Works in VS Code</a></p>}
 
 	{demo && <DemoClip src={demo.src} caption={demo.caption} />}
 	{screenshot && <img class="board-screenshot" src={screenshot} alt={`${board.name} in Persephone`} width="1120" height="700" />}
@@ -155,6 +157,12 @@ const sizeKb = Math.round(board.archive.size / 1024);
 					<td>{board.minAppVersion} or later</td>
 				</tr>
 			)}
+			{vscode && (
+				<tr>
+					<th>Also runs in</th>
+					<td>VS Code, with the <a href={VSCODE_PAGE}>Persephone Boards extension</a></td>
+				</tr>
+			)}
 			<tr>
 				<th>Download size</th>
 				<td>{sizeKb} KB</td>
@@ -170,6 +178,18 @@ const sizeKb = Math.round(board.archive.size / 1024);
 		{' '}The board is downloaded, checked against its published checksum, and runs only after you trust it.
 	</p>
 
+	{vscode && (
+		<>
+			<h3>In VS Code</h3>
+			<p>
+				Install the <a href={VSCODE_PAGE}>Persephone Boards extension</a>, then copy the{' '}
+				<a href={sourceUrl(board)}>board folder</a> into your project's <code>.boards/</code> folder, or open its{' '}
+				<code>board-manifest.json</code> in VS Code and accept the offer to add it.
+				{board.fileMasks?.length ? <> The board becomes the default editor for <code>{board.fileMasks.join(', ')}</code>.</> : null}
+			</p>
+		</>
+	)}
+
 	<p>
 		<a href={sourceUrl(board)}>Source on GitHub</a> · <a href="/boards/">All boards</a>
 	</p>
@@ -177,6 +197,16 @@ const sizeKb = Math.round(board.archive.size / 1024);
 
 <style>
 	/* Framed and spaced like a DemoClip, so pages with a screenshot match pages with a clip. */
+	.vscode-badge {
+		display: inline-block;
+		padding: 0.05rem 0.6rem;
+		border: 1px solid var(--sl-color-accent);
+		border-radius: 999px;
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-accent-high);
+		background: var(--sl-color-accent-low);
+		text-decoration: none;
+	}
 	.board-screenshot {
 		margin-bottom: 4rem;
 		border: 1px solid var(--sl-color-gray-5);

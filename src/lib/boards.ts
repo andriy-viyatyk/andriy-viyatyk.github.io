@@ -29,6 +29,21 @@ export function loadBoards(): Promise<Board[]> {
 	return cached;
 }
 
+/**
+ * Boards checked by hand in VS Code with the Persephone Boards extension. Site-only data, like the
+ * demo clips: the catalog manifest stays Persephone's format. Add an id after checking the board there.
+ */
+const VSCODE_VERIFIED = new Set([
+	'agent-log-viewer', 'aivision-explorer', 'cert-viewer', 'chess', 'excel-viewer', 'font-viewer',
+	'force-graph', 'gem-keep', 'pe-viewer', 'powerpoint-viewer', 'word-viewer',
+]);
+
+export const VSCODE_PAGE = '/persephone/boards/vscode/';
+
+export function worksInVsCode(board: Pick<Board, 'id'>): boolean {
+	return VSCODE_VERIFIED.has(board.id);
+}
+
 export function screenshotUrl(board: Board): string | undefined {
 	return board.screenshot ? `${REPO_RAW}/boards/${board.id}/${board.screenshot}` : undefined;
 }

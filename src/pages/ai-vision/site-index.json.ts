@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
-import { loadBoards, sourceUrl } from '../../lib/boards';
+import { loadBoards, sourceUrl, worksInVsCode } from '../../lib/boards';
 
 /**
  * Every page on the site and every catalog board, for the site's ai-vision model
@@ -9,7 +9,7 @@ import { loadBoards, sourceUrl } from '../../lib/boards';
  */
 export interface SiteIndex {
 	pages: { title: string; path: string; description: string; section: string }[];
-	boards: { id: string; name: string; description: string; fileMasks: string[]; path: string; source: string }[];
+	boards: { id: string; name: string; description: string; fileMasks: string[]; vscode: boolean; path: string; source: string }[];
 }
 
 export const GET: APIRoute = async () => {
@@ -31,6 +31,7 @@ export const GET: APIRoute = async () => {
 			name: board.name,
 			description: board.description,
 			fileMasks: board.fileMasks ?? [],
+			vscode: worksInVsCode(board),
 			path: `/boards/${board.id}/`,
 			source: sourceUrl(board),
 		})),
