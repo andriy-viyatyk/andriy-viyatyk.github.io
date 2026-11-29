@@ -1,0 +1,72 @@
+---
+title: Boards in VS Code
+description: The Persephone Boards extension runs the same board folders in VS Code, and gives Copilot, Claude Code and Codex one tool to build them and drive VS Code.
+head:
+  - tag: title
+    content: "Persephone Boards for VS Code – small apps your AI agent builds"
+  - tag: meta
+    attrs:
+      property: og:image
+      content: https://andriy-viyatyk.github.io/media/persephone-boards-vscode.jpg
+sidebar:
+  label: Boards in VS Code
+  order: 3
+  badge:
+    text: Preview
+    variant: note
+---
+
+import DemoClip from '../../../../components/DemoClip.astro';
+
+**Persephone Boards** is a VS Code extension that runs boards inside VS Code. A board is the same
+folder as in Persephone, a `board-manifest.json` plus an `index.html`, and it runs in both apps unchanged.
+Your agent can write one in a minute or two: a file viewer, a report, a custom editor for a file type,
+or a panel that runs your project's scripts.
+
+<DemoClip
+	src="persephone-boards-vscode.mp4"
+	caption="A real session: asked for a todo board that saves its items in the board folder, Copilot writes the board, opens it, types into it and checks it for errors, then hands it over."
+/>
+
+## Install
+
+- **VS Code:** search for **Persephone Boards** in the Extensions view, or open it on the
+  [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=andriy-viyatyk.persephone-boards).
+- **Cursor, Windsurf, VSCodium and other VS Code-based editors:** install it from
+  [Open VSX](https://open-vsx.org/extension/andriy-viyatyk/persephone-boards).
+
+It needs VS Code 1.106 or newer. The extension is in preview, so expect changes.
+
+## What it does
+
+- **A Boards view** in the Activity Bar lists your workspace's boards (`.boards/<name>/`) and the board
+  folders you add. Open a `board-manifest.json` that isn't listed yet, and VS Code offers to add its
+  board to this workspace or to all workspaces. Nothing is copied.
+- **Tabs, sidebar or panel.** Open a board as an editor tab, or dock it in the sidebar or the bottom panel.
+- **Boards as editors.** Make a board the default editor for `*.todo`, `*.jsonl` or any other file type.
+  VS Code keeps the file a normal text document, so save, undo and hot exit work as usual.
+- **Safe by default.** A board asks before it gets files, running programs, network or VS Code control,
+  and you allow each one once per board. In Restricted Mode workspace boards stay limited.
+- **Board settings.** A board can declare its own settings, and you edit them on a Board Settings page.
+
+## For AI agents
+
+The extension gives agents one tool that covers VS Code commands, settings, editors, terminals and
+diagnostics, plus boards: create, open, click through, read errors and take screenshots.
+
+- **Copilot** sees it as the chat tool `#persephone`.
+- **Claude Code, Codex and other MCP clients** connect to the `persephone-vscode` MCP server. Run
+  **Persephone Boards: Set up MCP for Agents** from the Command Palette, then restart the agent session.
+  The server is off until you run the command, listens on `127.0.0.1` only and needs a token.
+
+Reads run at once. Calls that change something ask you to confirm in VS Code.
+
+## Try it
+
+- **Ask your agent:** "create a todo board for this project; save the items in the board folder."
+- **Bring a board from Persephone:** copy its folder into `.boards/` in your project, or open its
+  `board-manifest.json` and accept the offer to add it.
+- **Read the source and the guides** on [GitHub](https://github.com/andriy-viyatyk/vscode-persephone-boards).
+
+VS Code gets a subset of Persephone's board API. A board built in VS Code runs in
+[Persephone](/persephone/) too, but a board that relies on Persephone-only features works only there.

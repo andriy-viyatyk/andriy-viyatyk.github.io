@@ -692,6 +692,19 @@ The site is the fictional `tracker.example.com`. Facts come from Persephone's gu
 `assets/guides/site-extensions.md` and `assets/guides/agents/site-extensions.md`; re-check them
 when the feature changes. `npm run render:site-extensions` (poster at 25 s).
 
+## Recipe: Persephone Boards for VS Code (screen recording, 161 s)
+
+`persephone-boards-vscode.mp4` on [Boards in VS Code](../src/content/docs/persephone/boards/vscode.mdx). The author
+recorded it as a GIF (1139x782) in VS Code with the extension installed: Copilot gets "create todo board for this
+project. Items should be saved in board folder", writes `.boards/todo/`, opens it, types into it and checks it.
+
+The Boards view lists an All Workspaces board from a work folder, so its path was blurred before publishing. Pillow
+read the GIF frame by frame. When the view was on screen, which was detected by its title at a fixed position, a Gaussian
+blur covered the path after `c:\projects\` on the "Time" row. The frames went to Remotion's ffmpeg through the
+concat demuxer, keeping each frame's own duration (libx264, crf 23, 25 fps, width cropped to 1138). The poster is the
+frame at 158 s. No GIF was published: the original is not blurred. A new take needs the same check: look at the
+Boards view and any file paths for work or personal names.
+
 ## Publishing
 
 Video files are not in git. They are assets of the GitHub release `media`, and the deploy
