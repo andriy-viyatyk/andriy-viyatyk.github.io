@@ -1,0 +1,48 @@
+# Andriy Viyatyk — Persephone, ai-vision, av-grid
+
+> Open-source developer tools by Andriy Viyatyk (MIT). Persephone is a free notepad for Windows and Linux with a built-in MCP server, so an AI agent can see and drive the same app the user works in. ai-vision is the library behind that server: one MCP `call` tool over a self-describing object model instead of hundreds of tools. av-grid is Persephone's data grid as a standalone library.
+
+Key facts:
+
+- Persephone opens JSON, CSV, logs, Markdown, Word, Excel, PDF and more, with a scriptable built-in browser, boards (small HTML/JS apps an agent builds), project workspaces and a local Markdown knowledge base (Mneme).
+- Its MCP server is enabled with one checkbox in Settings and listens on `http://127.0.0.1:7865/mcp` (Streamable HTTP, local only). It exposes a single tool, `call`; call it with no path for an overview of the whole app.
+- Downloads: GitHub Releases of `andriy-viyatyk/persephone` (Windows installer and ZIP, Linux `.deb`).
+- ai-vision: `npm install ai-vision` — ESM, zero dependencies, Node and browsers.
+- av-grid: `npm install av-grid` — virtualized grid for 100,000+ rows, no framework.
+
+## Persephone
+
+- [Persephone overview](https://andriy-viyatyk.github.io/persephone/): what the app opens and does, and how an agent drives it over MCP
+- [Workspace](https://andriy-viyatyk.github.io/persephone/workspace/): a project folder in a tab, with Explorer, project-wide search and the project's own boards
+- [Boards](https://andriy-viyatyk.github.io/persephone/boards/): small apps that live in a folder, built, opened and tested by an AI agent inside Persephone
+- [Installing boards](https://andriy-viyatyk.github.io/persephone/boards/installing/): install a viewer for a file type from the board catalog and decide what it may do
+- [Board catalog](https://andriy-viyatyk.github.io/boards/): every published board with its screenshot, version and install notes
+- [Boards in VS Code](https://andriy-viyatyk.github.io/persephone/boards/vscode/): the Persephone Boards extension runs the same boards in VS Code and gives Copilot, Claude Code and Codex one tool to drive VS Code
+- [Web-App Tests](https://andriy-viyatyk.github.io/persephone/web-app-tests/): an agent explores a web app in Persephone's browser, then turns what it did into regression tests that run without an LLM
+- [Site Extensions](https://andriy-viyatyk.github.io/persephone/site-extensions/): a small script that turns a website into a model the agent can call, instead of re-reading the page
+- [Mneme](https://andriy-viyatyk.github.io/persephone/mneme/): local full-text and semantic search over Markdown folders, shared with the agent over MCP
+
+## ai-vision
+
+- [ai-vision overview](https://andriy-viyatyk.github.io/ai-vision/): one MCP `call` tool that reads and drives an app through named paths
+- [One tool, not hundreds — MCP for large apps](https://andriy-viyatyk.github.io/ai-vision/mcp-at-scale/): why a flat list of MCP tools stops working in a large app, what has been tried (tool search, code mode, progressive discovery), and the trade-offs of a tree
+- [This site's model](https://andriy-viyatyk.github.io/ai-vision/this-site/): every page of this site publishes an ai-vision model an agent can read, search and navigate
+
+## av-grid
+
+- [av-grid](https://andriy-viyatyk.github.io/grid/): dependency-free, framework-agnostic virtualized JavaScript data grid with Excel-style copy and paste
+
+## Source code
+
+- [Persephone on GitHub](https://github.com/andriy-viyatyk/persephone): the app, its user guides and the MCP setup guide
+- [ai-vision on GitHub](https://github.com/andriy-viyatyk/ai-vision): library source, README with quick start
+- [av-grid on GitHub](https://github.com/andriy-viyatyk/av-grid): grid source and docs
+- [persephone-boards on GitHub](https://github.com/andriy-viyatyk/persephone-boards): source of the board catalog
+- [vscode-persephone-boards on GitHub](https://github.com/andriy-viyatyk/vscode-persephone-boards): the VS Code extension
+
+## Optional
+
+- [Persephone Boards on the VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=andriy-viyatyk.persephone-boards)
+- [Persephone on Glama](https://glama.ai/mcp/servers/andriy-viyatyk/persephone): MCP server listing
+- [ai-vision on npm](https://www.npmjs.com/package/ai-vision)
+- [av-grid on npm](https://www.npmjs.com/package/av-grid)
