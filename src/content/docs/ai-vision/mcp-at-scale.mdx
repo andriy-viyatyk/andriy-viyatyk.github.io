@@ -41,8 +41,9 @@ The "too many tools" problem is well documented:
 - **Name clashes.** Across 1,470 MCP servers, Microsoft Research found name collisions between 775
   tools; `search` alone appears on 32 servers
   ([Microsoft Research](https://www.microsoft.com/en-us/research/blog/tool-space-interference-in-the-mcp-era-designing-for-agent-compatibility-at-scale/)).
-- **Hard limits.** VS Code accepts at most 128 tools per request
-  ([VS Code docs](https://code.visualstudio.com/docs/copilot/chat/chat-tools)).
+- **Hard limits.** VS Code's Local agent rejects a request with more than 128 tools and asks you to
+  deselect tools or whole MCP servers
+  ([VS Code docs](https://code.visualstudio.com/docs/agents/run/tools)).
 
 Persephone would be well past those limits. It is a desktop notepad with editors, a browser, boards,
 a file system API and more, and its ai-vision model has **412 methods and 477 properties**, counted
@@ -51,17 +52,25 @@ still hundreds if you merge the getters.
 
 ## What has been tried
 
-- **Tool search in the client.** Claude Code defers MCP tools by default and loads a tool's schema
-  only when the agent asks for it ([Claude Code docs](https://code.claude.com/docs/en/mcp), and
-  Anthropic's [tool search tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool)).
-  This saves a lot of context. But the agent still picks from a flat set of names, and it looks the
+- **Tool search in the client.** Claude Code and Codex now defer MCP tools by default and load a
+  tool's schema only when the agent searches for it
+  ([Claude Code docs](https://code.claude.com/docs/en/mcp),
+  [Codex](https://github.com/openai/codex/pull/29486)), and both Anthropic and OpenAI offer the same
+  in their APIs ([Anthropic](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool),
+  [OpenAI](https://developers.openai.com/api/docs/guides/tools-tool-search)). The MCP project's
+  [client best practices](https://modelcontextprotocol.io/docs/2026-07-28/develop/clients/client-best-practices)
+  recommend it too: once tool definitions pass 1–5% of the context window, give the model a
+  `search_tools` meta-tool instead. This saves a lot of context. But the agent still picks from a flat set of names, and it looks the
   same however the app is organized: in Persephone, "search" would match the grid's search, the
   guides search, the Agent Tools search and the help search, side by side.
 - **Code instead of tools.** Cloudflare's [Code Mode](https://blog.cloudflare.com/code-mode/),
   Anthropic's [code execution with MCP](https://www.anthropic.com/engineering/code-execution-with-mcp)
   and Armin Ronacher's [one tool that takes code](https://lucumr.pocoo.org/2025/8/18/code-mcps/) give
-  the agent an API to program against. Agents are good at code, but this needs a sandbox to run
-  the code in, and the agent writes programs where a call would do.
+  the agent an API to program against. Cloudflare now serves its whole API, more than 2,500
+  endpoints, through two tools, `search()` and `execute()`, in about 1K tokens instead of 1.17M
+  ([InfoQ](https://www.infoq.com/news/2026/04/cloudflare-code-mode-mcp-server/)). Agents are good at
+  code, but this needs a sandbox to run the code in, and the agent writes programs where a call
+  would do.
 - **Progressive discovery.** Speakeasy's
   [dynamic toolsets](https://www.speakeasy.com/blog/100x-token-reduction-dynamic-toolsets) and
   [lazy-mcp](https://github.com/voicetreelab/lazy-mcp) list tools by category path first, and run a
@@ -69,11 +78,16 @@ still hundreds if you merge the getters.
 - **In the protocol.** Proposals for tool namespaces
   ([SEP-993](https://github.com/modelcontextprotocol/modelcontextprotocol/issues/993)) and tool
   groups ([SEP-1300](https://github.com/modelcontextprotocol/modelcontextprotocol/issues/1300)) were
-  closed without being adopted. A working group on grouping primitives continues.
+  closed without being adopted. The work moved to the
+  [Progressive Disclosure Working Group](https://modelcontextprotocol.io/community/working-groups/progressive-disclosure),
+  formed in October 2026, which explores grouping, tool search and code mode as optional
+  extensions rather than changes to the core spec.
 
 ai-vision belongs to the progressive-discovery family, and it is not the first to use paths or a
-single dispatching tool. What it adds is an **object model**: every node answers with its own
-members, has its own help, checks its arguments, and changes as the app changes. The rest of this
+single dispatching tool. Tool search still returns names from a flat list, and code mode programs
+against a fixed API description. What ai-vision adds is an **object model** of the live app: every
+node answers with its own members, has its own help, checks its arguments, and changes as the app
+changes. The rest of this
 page is about what that gives the agent.
 
 ## The hierarchy is already there
@@ -144,17 +158,22 @@ moves to another site. In ai-vision the tree changes with it:
 
 Flat MCP can change too. A server can send `notifications/tools/list_changed` and the client
 fetches a new list
-([MCP spec](https://modelcontextprotocol.io/specification/2025-11-25/server/tools)), and servers
+([MCP spec](https://modelcontextprotocol.io/specification/2026-07-28/server/tools)), and servers
 already use it to switch toolsets on and off. But it works differently:
 
-- **The list is per session, not per object.** A tool for "the grid on page 3" can't appear next to
-  page 3. It becomes one more global tool with a `pageId` argument.
+- **The list belongs to the server, not to an object.** A tool for "the grid on page 3" can't
+  appear next to page 3. It becomes one more global tool with a `pageId` argument. Since the
+  2026-07-28 spec, a server's tool list may not even differ from one connection to another.
 - **Clients differ.** Claude Code refetches the list in interactive sessions
-  ([docs](https://code.claude.com/docs/en/mcp)). Users of other clients report needing a restart
-  before new tools appear.
+  ([docs](https://code.claude.com/docs/en/mcp)). Cursor users report needing a restart before new
+  tools appear, which Cursor's staff call a known issue
+  ([forum](https://forum.cursor.com/t/mcp-tool-list-caching/174607)).
 - **It can cost the prompt cache.** Tool definitions sit at the start of the prompt, so a client
   that loads tools up front has to rebuild its cache when they change
-  ([Claude Code docs](https://code.claude.com/docs/en/prompt-caching)).
+  ([Claude Code docs](https://code.claude.com/docs/en/prompt-caching)). Clients that defer tools
+  avoid this, and the MCP client best practices suggest routing every call "through a single
+  stable `call_tool({name, args})` meta-tool so the array never changes"
+  ([MCP docs](https://modelcontextprotocol.io/docs/2026-07-28/develop/clients/client-best-practices)).
 
 In ai-vision the tool list never changes: there is always one `call` tool. What changes is the data
 that `call` returns.
@@ -213,10 +232,24 @@ and nothing else.
 
 A tree isn't free, and critics of single-tool designs make fair points:
 
-- **More round trips.** The agent explores before it acts. For a small server with a handful of
-  tools, a flat list is simpler and faster.
+- **More round trips, but once per branch.** The agent explores before it acts, and each level
+  between the root and its target is one more call. It pays that once: a kind's member list is
+  sent once per session, so later work on the same branch goes straight to the path. In a check
+  with Haiku, three requests in one session (create a page and write a paragraph, append a second
+  paragraph, close the page) took 4, 2 and 1 calls; the discovery, about 8.8K tokens, happened only
+  in the first. In a long session with many operations on the same tree, the extra cost is close
+  to nothing. It shows in a one-off task, where the agent calls a single method once in a session
+  and pays the whole walk down for that one call (a flat list behind tool search pays a search
+  call there too). For that case, and for a small server with a handful of tools, a flat list is
+  simpler and faster.
+- **Top models cope with more tools than they used to.** A 2026 benchmark of 1,932 runs found
+  today's top models in Claude Code, Codex and Gemini fully correct with anywhere from 5 to 100
+  tools ([dev.to](https://dev.to/yahhi/how-many-tools-should-an-mcp-server-have-i-measured-5-to-100-in-claude-code-codex-and-gemini-3hap)).
+  A tree pays off beyond that: apps with hundreds of members, smaller models, clashing names, and
+  state that differs from one object to the next.
 - **Per-tool approval moves into the app.** An MCP client can ask the user before each tool runs,
-  and can auto-approve tools marked read-only. With one `call` tool, the client sees one tool, so
+  and the spec lets it skip the prompt for a trusted server's tools marked read-only
+  (`readOnlyHint`), though few clients do that yet. With one `call` tool, the client sees one tool, so
   approval has to happen on the app's side. Today, risky members carry a `CAUTION` note in their
   hint, and actions such as trusting a board or registering a tool need the user's own
   confirmation inside the app. Next, ai-vision plans an approval hook: every read, write, and call
@@ -237,8 +270,8 @@ A tree isn't free, and critics of single-tool designs make fair points:
 
 ai-vision doesn't need a new protocol. `call` is an ordinary MCP tool, so it works today with any
 MCP client. The same idea would fit browser proposals such as
-[WebMCP](https://github.com/webmachinelearning/webmcp), where a web page registers tools for an
-agent. A page could register one `call` tool and serve its whole model behind it, instead of
+[WebMCP](https://github.com/webmachinelearning/webmcp), an experimental W3C community-group draft
+where a web page registers tools for an agent. A page could register one `call` tool and serve its whole model behind it, instead of
 registering hundreds of tools.
 
 ## Try it, or join the discussion
