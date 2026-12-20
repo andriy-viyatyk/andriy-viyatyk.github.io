@@ -1,0 +1,95 @@
+---
+title: Catalog Repositories
+description: Keep your boards, agent toolsets and site extensions in your own Git repository, and install them on your other computers or your team's from there.
+head:
+  - tag: title
+    content: "Share boards, agent tools and site extensions through your own Git repo | Persephone"
+sidebar:
+  label: Catalog Repositories
+---
+
+Your agent builds [boards](/persephone/boards/), toolsets and [site extensions](/persephone/site-extensions/)
+on the computer you work on. A **catalog repository** takes them further: an ordinary Git repository,
+public or private, on GitHub, Azure DevOps or any other Git host, that Persephone publishes them to and
+installs them from. Add the same repository on your home computer, your work laptop or a teammate's
+machine, and everything in it is one **Install** away.
+
+The public [board catalog](/boards/) is such a repository too
+([persephone-boards](https://github.com/andriy-viyatyk/persephone-boards)). Your own works the same way,
+next to it. Catalog repositories need Persephone 5.0.25 or later; Git is built in.
+
+## What a catalog holds
+
+- **Boards:** small apps in a folder, such as a viewer for a file type, a dashboard or a tool for your project.
+- **Toolsets:** your agent's reusable scripts (**Agent Tools**), for example "read an Azure DevOps task"
+  or "query this database". The agent runs them instead of writing the same script again every session.
+- **Site extensions:** the scripts that turn a website you use every day into a model your agent can call.
+
+One repository can hold all three, or you can keep a separate repository for each kind or each team.
+
+## Add a repository
+
+1. Create the repository on your Git host. One commit is enough: a repository with only a README works.
+2. In Persephone open **Tools & Editors → Search** and choose **Add repository**.
+3. Enter the URL and the branch (usually `main`), and optionally a name to show in Persephone.
+4. Confirm. Persephone fetches the repository only after you confirm. For a private repository the first
+   fetch opens your Git host's sign-in window.
+
+The repository list on the left of Search filters the **Boards**, **Tools** and **Site extensions**
+results by repository, or shows **All**. A repository's context menu enables, disables, refreshes,
+reorders or removes it, and opens its web page.
+
+## Publish and release
+
+- **A board:** open its **Board Info** page and choose **Publish**.
+- **A toolset:** in **Tools & Editors → Tools**, choose **Publish to catalog**.
+- **A site extension:** in **Tools & Editors → Site extensions**, choose **Publish to catalog**.
+
+Pick the repository, review the files and set the version. Secrets such as `.env`, `node_modules`, logs
+and local data are left out by default, and you see every file before anything is pushed.
+
+After that, a board offers **Push** for later changes and **Release** for a new version; toolsets and
+site extensions offer **Release**. A release is a Git tag, so its version stays fixed and can be installed
+again later. If the branch is protected, choose the pull-request option: on GitHub Persephone opens the
+pull request for you; on another host it tells you which branch to open it from. Once it is merged,
+run the same action again: Publish links the item to the repository, Release tags the merged version.
+
+## Install on another computer
+
+Add the same repository there, select it (or **All**) in **Tools & Editors → Search**, and choose
+**Install** on the item. Search installs the latest stable release.
+
+- **Boards** get update offers automatically, like the boards from the public catalog. Their Board Info
+  page lists every release, branch and commit; you can roll back or pin a version.
+- **Toolsets and site extensions** are never fetched in the background. Persephone checks them for
+  updates when you open their tab, and you update them yourself.
+
+## You stay in control
+
+- **Nothing runs until you trust it.** Installing only copies the files. A board, toolset or site
+  extension asks for your trust before it first runs: a board lists the permissions it declares, a site
+  extension the sites it runs on.
+- **Local edits are safe.** An update or version switch waits while the installed files have changes,
+  so your edits are never overwritten.
+- **Your repository, your rules.** Private repositories use your own Git sign-in; branch protection and
+  pull-request reviews work as for any other code.
+
+## What is in the repository
+
+You never need to edit these by hand: publishing creates the catalog file and the release creates the tag.
+This is for reading or reviewing the repository.
+
+| Kind | Catalog file | Item folder | Release tag for 1.2.3 |
+|---|---|---|---|
+| Board | `catalog.json` | `boards/<id>` | `<id>-v1.2.3` |
+| Toolset | `tools-catalog.json` | `tools/<id>` | `tools/<id>/v1.2.3` |
+| Site extension | `extensions-catalog.json` | `site-extensions/<id>` | `extensions/<id>/v1.2.3` |
+
+Each catalog file lists `{ "id", "path" }` entries, and the version in an item's manifest must match its
+release tag. Full details are in Persephone's built-in guide: press **F1** and open **Catalog Repositories**.
+
+## Try it
+
+- Create an empty private repository with a README and add it in **Tools & Editors → Search**.
+- Ask your agent to build a small board, then publish it from **Board Info**.
+- Add the same repository on another computer and install the board from **Search → Boards**.

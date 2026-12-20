@@ -20,6 +20,7 @@ Key facts:
 - [Boards in VS Code](https://andriy-viyatyk.github.io/persephone/boards/vscode/): the Persephone Boards extension runs the same boards in VS Code and gives Copilot, Claude Code and Codex one tool to drive VS Code
 - [Web-App Tests](https://andriy-viyatyk.github.io/persephone/web-app-tests/): an agent explores a web app in Persephone's browser, then turns what it did into regression tests that run without an LLM
 - [Site Extensions](https://andriy-viyatyk.github.io/persephone/site-extensions/): a small script that turns a website into a model the agent can call, instead of re-reading the page
+- [Catalog Repositories](https://andriy-viyatyk.github.io/persephone/catalogs/): publish boards, agent toolsets and site extensions to your own Git repository and install them on other computers
 - [Mneme](https://andriy-viyatyk.github.io/persephone/mneme/): local full-text and semantic search over Markdown folders, shared with the agent over MCP
 
 ## ai-vision
