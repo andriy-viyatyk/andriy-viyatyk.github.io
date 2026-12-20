@@ -13,8 +13,9 @@ export default defineConfig({
 			head: [{ tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' } }],
 			routeMiddleware: './src/routeData.ts',
 			customCss: ['./src/styles/custom.css'],
-			// Head adds the site's ai-vision model (src/scripts/site-model.ts) to every page. The site is
-			// dark-only: ThemeProvider forces the dark theme and ThemeSelect removes the header picker.
+			// Head adds the site's ai-vision model (src/scripts/site-model.ts) to every page. The theme
+			// follows the system color scheme: ThemeProvider sets it and tracks changes, ThemeSelect removes
+			// the header picker.
 			components: {
 				Head: './src/components/Head.astro',
 				ThemeProvider: './src/components/ThemeProvider.astro',

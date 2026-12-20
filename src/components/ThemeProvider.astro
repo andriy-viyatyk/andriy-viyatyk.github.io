@@ -1,10 +1,19 @@
 ---
 /**
- * The site is dark-only: replaces Starlight's ThemeProvider, which picks light or dark from the
- * stored choice or the system setting. Inlined so the first paint is already dark.
+ * The site follows the system color scheme: light when the browser or OS prefers light, dark
+ * otherwise, and it switches live when that preference changes (as GitHub does). There is no picker
+ * (see ThemeSelect.astro). Replaces Starlight's ThemeProvider, which also reads a stored picker
+ * choice. Inlined so the first paint already has the right theme.
  */
 ---
 
 <script is:inline>
-	document.documentElement.dataset.theme = 'dark';
+	(() => {
+		const prefersLight = window.matchMedia('(prefers-color-scheme: light)');
+		const apply = () => {
+			document.documentElement.dataset.theme = prefersLight.matches ? 'light' : 'dark';
+		};
+		apply();
+		prefersLight.addEventListener('change', apply);
+	})();
 </script>

@@ -5,8 +5,9 @@
 	--sl-font: Verdana, 'DejaVu Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif;
 }
 
-/* The site is dark-only (see ThemeProvider.astro). Colors from Persephone's default dark theme,
-   "Persephone", in persephone/src/renderer/theme/themes/. Starlight builds every surface, control,
+/* The site follows the system color scheme (see ThemeProvider.astro). Dark is the default, with the
+   colors of Persephone's default dark theme, "Persephone", in persephone/src/renderer/theme/themes/;
+   the light block below uses "Persephone Light". Starlight builds every surface, control,
    link and aside from these variables:
    - the page is the editor ground (bg-default); the header and sidebar are the darker app chrome
      (bg-dark); inline code, raised surfaces and hairlines use bg-light and the theme's border;
@@ -59,6 +60,61 @@
 	--sl-color-backdrop-overlay: rgb(21 31 41 / 0.7);
 
 	--site-color-link: #5dade2;
+	--site-color-on-accent: #f0f3f4;
+	--site-color-button-hover: var(--sl-color-green);
+}
+
+/* Light theme: Persephone Light. Starlight's light-mode scale runs the other way: white is the
+   strongest text and black the lightest surface. The page is the light editor ground; the header and
+   sidebar are the slightly darker app chrome (bg-dark). The accent is Persephone's green; as text it
+   is a shade darker so it keeps 4.5:1 on the gray sidebar. Green, orange, red and blue are the theme's
+   success, warning, error and link colors: -high is their text, the middle one the border, and -low a
+   14% tint on the page background. */
+:root[data-theme='light'],
+[data-theme='light'] ::backdrop {
+	--sl-color-white: #151f29;
+	--sl-color-gray-1: #22313f;
+	--sl-color-gray-2: #2c3e50;
+	--sl-color-gray-3: #5d6d7e;
+	--sl-color-gray-4: #8796a5;
+	--sl-color-gray-5: #d0d9e0;
+	--sl-color-gray-6: #e3e9ed;
+	--sl-color-gray-7: #ecf0f1;
+	--sl-color-black: #ffffff;
+
+	--sl-color-accent-low: #dcebe4;
+	--sl-color-accent: #1e8449;
+	--sl-color-accent-high: #145a32;
+
+	--sl-color-green-low: #e3eadc;
+	--sl-color-green: #4d7c0f;
+	--sl-color-green-high: #3b5f0b;
+	--sl-color-orange-low: #ede7da;
+	--sl-color-orange: #9a6700;
+	--sl-color-orange-high: #7d5200;
+	--sl-color-red-low: #f3e1e0;
+	--sl-color-red: #c0392b;
+	--sl-color-red-high: #962d22;
+	--sl-color-blue-low: #dce8f1;
+	--sl-color-blue: #1f6fa8;
+	--sl-color-blue-high: #185a88;
+
+	--sl-color-text: var(--sl-color-gray-2);
+	--sl-color-text-accent: #1a7340;
+	--sl-color-text-invert: #ffffff;
+	--sl-color-bg: #fbfcfd;
+	--sl-color-bg-nav: #ecf0f1;
+	--sl-color-bg-sidebar: #ecf0f1;
+	--sl-color-bg-inline-code: #e3e9ed;
+	--sl-color-bg-accent: var(--sl-color-accent);
+	--sl-color-hairline-light: #e6ecf0;
+	--sl-color-hairline: #d0d9e0;
+	--sl-color-hairline-shade: #d0d9e0;
+	--sl-color-backdrop-overlay: rgb(44 62 80 / 0.45);
+
+	--site-color-link: #1f6fa8;
+	--site-color-on-accent: #ffffff;
+	--site-color-button-hover: var(--sl-color-accent-high);
 }
 
 /* Links in page text use the theme's link blue; the accent green stays for navigation. */
@@ -138,7 +194,8 @@ html[data-has-hero] {
 	}
 }
 
-/* Starlight draws a divider between the social icons and the theme picker; the site has no picker. */
+/* Starlight draws a divider between the social icons and the theme picker; the site has no picker
+   (the theme follows the system setting). */
 .header .social-icons::after {
 	content: none;
 }
@@ -208,8 +265,8 @@ html[data-has-hero] .sl-markdown-content :not(h1, h2, h3, h4, h5, h6, .sl-headin
 }
 
 .sl-link-button.primary:hover {
-	background: var(--sl-color-green);
-	border-color: var(--sl-color-green);
+	background: var(--site-color-button-hover);
+	border-color: var(--site-color-button-hover);
 }
 
 .sl-link-button.secondary:hover {
